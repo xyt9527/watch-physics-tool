@@ -1,0 +1,612 @@
+<template>
+  <div class="page">
+
+    <!-- 顶部返回条 -->
+    <div class="bar" if="{{view !== 'home'}}">
+      <text class="back" onclick="goBack">‹ 返回</text>
+      <text class="barTitle">{{barTitle}}</text>
+    </div>
+
+    <!-- ============ 首页：章节列表 ============ -->
+    <block if="{{view === 'home'}}">
+      <div class="hero">
+        <text class="appName">高中物理速算</text>
+        <text class="appSub">{{moduleCount}} 模块 · {{formulaCount}} 公式 · {{constCount}} 常量</text>
+      </div>
+
+      <div class="constBtn" onclick="openConst">
+        <text class="constBtnT">常用常量</text>
+        <text class="constBtnS">g / G / k / e / h / c …</text>
+      </div>
+
+      <div class="secTitle">公式速查</div>
+
+      <div class="card" for="{{(i, m) in modules}}" onclick="openModule(i)">
+        <div class="cardL">
+          <text class="mName">{{m.name}}</text>
+          <text class="mIntro">{{m.intro}}</text>
+        </div>
+        <text class="mCount">{{m.count}}</text>
+      </div>
+    </block>
+
+    <!-- ============ 模块页：公式列表 ============ -->
+    <block if="{{view === 'module'}}">
+      <text class="modName">{{modName}}</text>
+      <text class="modIntro">{{modIntro}}</text>
+
+      <div class="fRow" for="{{(i, f) in formulas}}" onclick="openFormula(i)">
+        <text class="fName">{{f.name}}</text>
+        <text class="fExpr">{{f.expr}}</text>
+      </div>
+    </block>
+
+    <!-- ============ 公式页：详情与计算 ============ -->
+    <block if="{{view === 'formula'}}">
+      <text class="fTitle">{{curName}}</text>
+      <text class="fExprBig">{{curExpr}}</text>
+
+      <div class="sym" for="{{(i, s) in symbols}}">
+        <text class="symA">{{s[0]}}</text>
+        <text class="symB">{{s[1]}}</text>
+        <text class="symC">{{s[2]}}</text>
+      </div>
+
+      <div class="cond" if="{{curCond}}">
+        <text class="condT">适用条件</text>
+        <text class="condB">{{curCond}}</text>
+      </div>
+
+      <block if="{{hasCalc}}">
+        <div class="secTitle">代入计算（点数值选中，再用下方键盘输入）</div>
+
+        <div class="field {{i === activeField ? 'fieldOn' : ''}}" for="{{(i, fl) in fields}}" onclick="pickField(i)">
+          <text class="flLabel">{{fl.label}}</text>
+          <text class="flVal" if="{{fl.value !== ''}}">{{fl.value}}</text>
+          <text class="flValDim" if="{{fl.value === ''}}">{{fl.unit}}</text>
+        </div>
+
+        <div class="pad">
+          <div class="padRow">
+            <div class="key" onclick="press('7')"><text class="keyT">7</text></div>
+            <div class="key" onclick="press('8')"><text class="keyT">8</text></div>
+            <div class="key" onclick="press('9')"><text class="keyT">9</text></div>
+            <div class="key keyFn" onclick="backspace"><text class="keyT">⌫</text></div>
+          </div>
+          <div class="padRow">
+            <div class="key" onclick="press('4')"><text class="keyT">4</text></div>
+            <div class="key" onclick="press('5')"><text class="keyT">5</text></div>
+            <div class="key" onclick="press('6')"><text class="keyT">6</text></div>
+            <div class="key keyFn" onclick="toggleSign"><text class="keyT">±</text></div>
+          </div>
+          <div class="padRow">
+            <div class="key" onclick="press('1')"><text class="keyT">1</text></div>
+            <div class="key" onclick="press('2')"><text class="keyT">2</text></div>
+            <div class="key" onclick="press('3')"><text class="keyT">3</text></div>
+            <div class="key keyFn" onclick="pressDot"><text class="keyT">.</text></div>
+          </div>
+          <div class="padRow">
+            <div class="key keyWide" onclick="press('0')"><text class="keyT">0</text></div>
+            <div class="key keyWide" onclick="clearField"><text class="keyT">清空</text></div>
+          </div>
+        </div>
+
+        <div class="calcBtn" onclick="doCalc">
+          <text class="calcBtnT">计算</text>
+        </div>
+
+        <div class="res" if="{{result !== ''}}">
+          <text class="resT">{{resultTitle}}</text>
+          <text class="resV" for="{{(i, r) in results}}">{{r}}</text>
+        </div>
+      </block>
+
+      <div class="cond" if="{{!hasCalc}}">
+        <text class="condB">该公式为概念/规律说明，无代入计算。</text>
+      </div>
+    </block>
+
+    <!-- ============ 常量页 ============ -->
+    <block if="{{view === 'const'}}">
+      <text class="modName">常用常量</text>
+      <text class="modIntro">考试中常用的物理常量，注意有效数字位数的取舍。</text>
+
+      <div class="constRow" for="{{(i, c) in constants}}">
+        <div class="constL">
+          <text class="cSym">{{c[0]}}</text>
+          <text class="cDesc">{{c[3]}}</text>
+        </div>
+        <div class="constR">
+          <text class="cVal">{{c[1]}}</text>
+          <text class="cUnit">{{c[2]}}</text>
+        </div>
+      </div>
+    </block>
+
+  </div>
+</template>
+
+<style>
+  .page {
+    flex-direction: column;
+    padding: 14px 16px 40px 16px;
+    background-color: #0f1115;
+  }
+
+  .bar {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+
+  .back {
+    font-size: 24px;
+    color: #7aa2ff;
+    padding: 6px 10px 6px 0;
+  }
+
+  .barTitle {
+    font-size: 22px;
+    color: #6b7280;
+    margin-left: 10px;
+  }
+
+  .hero {
+    flex-direction: column;
+    margin-bottom: 18px;
+  }
+
+  .appName {
+    font-size: 38px;
+    font-weight: bold;
+    color: #f2f4f8;
+  }
+
+  .appSub {
+    font-size: 20px;
+    color: #7d8592;
+    margin-top: 6px;
+  }
+
+  .constBtn {
+    flex-direction: column;
+    background-color: #1b2740;
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin-bottom: 20px;
+  }
+
+  .constBtnT {
+    font-size: 25px;
+    color: #8fb2ff;
+    font-weight: bold;
+  }
+
+  .constBtnS {
+    font-size: 18px;
+    color: #61728f;
+    margin-top: 4px;
+  }
+
+  .secTitle {
+    font-size: 20px;
+    color: #5f6b7d;
+    margin-bottom: 10px;
+  }
+
+  .card {
+    flex-direction: row;
+    align-items: center;
+    background-color: #171a21;
+    border-radius: 16px;
+    padding: 16px 16px;
+    margin-bottom: 10px;
+  }
+
+  .cardL {
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .mName {
+    font-size: 27px;
+    color: #eef1f6;
+    font-weight: bold;
+  }
+
+  .mIntro {
+    font-size: 18px;
+    color: #79828f;
+    margin-top: 5px;
+  }
+
+  .mCount {
+    font-size: 20px;
+    color: #4f7ad6;
+    background-color: #101724;
+    border-radius: 10px;
+    padding: 4px 10px;
+  }
+
+  .modName {
+    font-size: 32px;
+    font-weight: bold;
+    color: #eef1f6;
+    margin-bottom: 8px;
+  }
+
+  .modIntro {
+    font-size: 19px;
+    color: #79828f;
+    margin-bottom: 18px;
+  }
+
+  .fRow {
+    flex-direction: column;
+    background-color: #171a21;
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+  }
+
+  .fName {
+    font-size: 24px;
+    color: #dfe4ec;
+  }
+
+  .fExpr {
+    font-size: 22px;
+    color: #7aa2ff;
+    margin-top: 6px;
+  }
+
+  .fTitle {
+    font-size: 30px;
+    font-weight: bold;
+    color: #eef1f6;
+  }
+
+  .fExprBig {
+    font-size: 28px;
+    color: #8fb2ff;
+    margin-top: 8px;
+    margin-bottom: 18px;
+  }
+
+  .sym {
+    flex-direction: row;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom-width: 1px;
+    border-bottom-color: #1e242e;
+  }
+
+  .symA {
+    width: 74px;
+    font-size: 22px;
+    color: #eef1f6;
+  }
+
+  .symB {
+    flex: 1;
+    font-size: 19px;
+    color: #9aa4b2;
+  }
+
+  .symC {
+    width: 96px;
+    font-size: 18px;
+    color: #6b7686;
+    text-align: right;
+  }
+
+  .cond {
+    flex-direction: column;
+    background-color: #141821;
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-top: 16px;
+  }
+
+  .condT {
+    font-size: 18px;
+    color: #6b7686;
+    margin-bottom: 6px;
+  }
+
+  .condB {
+    font-size: 19px;
+    color: #a9b3c1;
+    line-height: 30px;
+  }
+
+  .field {
+    flex-direction: row;
+    align-items: center;
+    background-color: #171a21;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+  }
+
+  .fieldOn {
+    background-color: #1c2b4a;
+  }
+
+  .flLabel {
+    flex: 1;
+    font-size: 21px;
+    color: #c3cbd8;
+  }
+
+  .flVal {
+    font-size: 24px;
+    color: #ffffff;
+    font-weight: bold;
+  }
+
+  .flValDim {
+    font-size: 18px;
+    color: #5c6675;
+  }
+
+  .pad {
+    flex-direction: column;
+    margin-top: 6px;
+  }
+
+  .padRow {
+    flex-direction: row;
+    margin-bottom: 8px;
+  }
+
+  .key {
+    flex: 1;
+    height: 62px;
+    margin: 0 4px;
+    background-color: #1b2029;
+    border-radius: 12px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .keyFn {
+    background-color: #232a36;
+  }
+
+  .keyWide {
+    flex: 1;
+  }
+
+  .keyT {
+    font-size: 26px;
+    color: #e8ecf3;
+  }
+
+  .calcBtn {
+    background-color: #2f6bff;
+    border-radius: 14px;
+    padding: 16px 0;
+    align-items: center;
+    margin-top: 6px;
+  }
+
+  .calcBtnT {
+    font-size: 25px;
+    color: #ffffff;
+    font-weight: bold;
+  }
+
+  .res {
+    flex-direction: column;
+    background-color: #14251c;
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-top: 14px;
+  }
+
+  .resT {
+    font-size: 17px;
+    color: #4f9a70;
+    margin-bottom: 6px;
+  }
+
+  .resV {
+    font-size: 24px;
+    color: #7ee2a8;
+    margin-top: 4px;
+  }
+
+  .constRow {
+    flex-direction: row;
+    align-items: center;
+    background-color: #171a21;
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+  }
+
+  .constL {
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .cSym {
+    font-size: 25px;
+    color: #8fb2ff;
+    font-weight: bold;
+  }
+
+  .cDesc {
+    font-size: 17px;
+    color: #79828f;
+    margin-top: 4px;
+  }
+
+  .constR {
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  .cVal {
+    font-size: 23px;
+    color: #eef1f6;
+  }
+
+  .cUnit {
+    font-size: 17px;
+    color: #6b7686;
+    margin-top: 3px;
+  }
+</style>
+
+<script>
+import { MODULES, CONSTANTS, fmt } from '../../common/data.js'
+
+export default {
+  data: {
+    view: 'home',
+    barTitle: '',
+    moduleCount: 0,
+    formulaCount: 0,
+    constCount: 0,
+
+    modules: [],
+    constants: [],
+
+    modIndex: 0,
+    modName: '',
+    modIntro: '',
+    formulas: [],
+
+    formulaIndex: 0,
+    curName: '',
+    curExpr: '',
+    symbols: [],
+    curCond: '',
+    hasCalc: false,
+    fields: [],
+    activeField: 0,
+    result: '',
+    resultTitle: '',
+    results: []
+  },
+
+  onInit() {
+    this.moduleCount = MODULES.length
+    this.formulaCount = MODULES.reduce((n, m) => n + m.formulas.length, 0)
+    this.constCount = CONSTANTS.length
+
+    this.modules = MODULES.map(m => ({
+      name: m.name,
+      intro: m.intro,
+      count: m.formulas.length + ' 条'
+    }))
+    this.constants = CONSTANTS.map(c => [c[0], c[1], c[2], c[3]])
+  },
+
+  openModule(i) {
+    this.modIndex = i
+    const m = MODULES[i]
+    this.barTitle = '公式速查'
+    this.modName = m.name
+    this.modIntro = m.intro
+    this.formulas = m.formulas.map(f => ({ name: f.name, expr: f.expr }))
+    this.view = 'module'
+  },
+
+  openConst() {
+    this.barTitle = '常用常量'
+    this.view = 'const'
+  },
+
+  openFormula(i) {
+    const f = MODULES[this.modIndex].formulas[i]
+    this.formulaIndex = i
+    this.curName = f.name
+    this.curExpr = f.expr
+    this.symbols = f.symbols || []
+    this.curCond = f.condition || ''
+    this.hasCalc = !!(f.calc && f.calc.inputs && f.calc.inputs.length)
+    this.fields = this.hasCalc ? f.calc.inputs.map(x => ({ key: x.key, label: x.label, unit: x.unit, value: '' })) : []
+    this.activeField = 0
+    this.result = ''
+    this.resultTitle = ''
+    this.results = []
+    this.view = 'formula'
+  },
+
+  pickField(i) {
+    this.activeField = i
+  },
+
+  press(k) {
+    const f = this.fields[this.activeField]
+    if (!f) return
+    if (f.value.length >= 9) return
+    f.value = f.value === '' ? k : f.value + k
+  },
+
+  pressDot() {
+    const f = this.fields[this.activeField]
+    if (!f) return
+    if (f.value.indexOf('.') >= 0) return
+    f.value = f.value === '' ? '0.' : f.value + '.'
+  },
+
+  backspace() {
+    const f = this.fields[this.activeField]
+    if (!f) return
+    f.value = f.value.slice(0, f.value.length - 1)
+  },
+
+  toggleSign() {
+    const f = this.fields[this.activeField]
+    if (!f) return
+    if (f.value === '') {
+      f.value = '-'
+    } else if (f.value.charAt(0) === '-') {
+      f.value = f.value.slice(1)
+    } else {
+      f.value = '-' + f.value
+    }
+  },
+
+  clearField() {
+    const f = this.fields[this.activeField]
+    if (!f) return
+    f.value = ''
+  },
+
+  doCalc() {
+    const f = MODULES[this.modIndex].formulas[this.formulaIndex]
+    const input = {}
+    let ok = true
+    this.fields.forEach(fl => {
+      const n = Number(fl.value)
+      if (fl.value === '' || fl.value === '-' || !Number.isFinite(n)) ok = false
+      input[fl.key] = n
+    })
+    if (!ok) {
+      this.result = 'err'
+      this.resultTitle = '提示'
+      this.results = ['请把每一项都填上数值']
+      return
+    }
+    const out = f.calc.fn(input) || {}
+    this.results = f.calc.outputs.map(o => o.label + ' = ' + fmt(out[o.key]) + ' ' + o.unit)
+    this.result = 'ok'
+    this.resultTitle = '结果'
+  },
+
+  goBack() {
+    if (this.view === 'formula') {
+      this.view = 'module'
+      this.barTitle = '公式速查'
+    } else if (this.view === 'module' || this.view === 'const') {
+      this.view = 'home'
+      this.barTitle = ''
+    }
+  }
+}
+</script>

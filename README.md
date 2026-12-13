@@ -6,7 +6,15 @@
 
 https://xyt9527.github.io/watch-physics-tool/
 
-## 作品预览
+## 手表版预览（iQOO WATCH GT1，390×450 方表）
+
+| 首页 · 章节列表 | 章节 · 公式列表 |
+| --- | --- |
+| ![手表首页](docs/watch-screenshots/01-watch-home.png) | ![手表章节](docs/watch-screenshots/02-watch-modules.png) |
+| 公式代入计算 | 常用常量 |
+| ![手表计算](docs/watch-screenshots/03-watch-calc.png) | ![手表常量](docs/watch-screenshots/04-watch-constants.png) |
+
+## 作品预览（网页版）
 
 | 首页 · 章节模块 | 公式详情 · 符号与条件 |
 | --- | --- |
