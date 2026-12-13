@@ -1,6 +1,6 @@
 # 高中物理速算 · 手表 / 移动端学习工具
 
-面向初高中学生的物理公式速查与速算工具：单文件响应式网页，深色小屏卡片布局；另含 iQOO WATCH GT1（BlueOS）快应用调试原型。纯本地运行，无网络请求、无广告、不收集隐私。
+面向初高中学生的物理公式速查与速算工具：单文件响应式网页；另含 iQOO WATCH GT1（BlueOS 方表）手表应用，可打包为 `.rpk` 侧载安装。纯本地运行，无网络请求、无广告、不收集隐私。
 
 ## 在线预览
 
@@ -44,13 +44,14 @@ https://xyt9527.github.io/watch-physics-tool/
 ```
 ├── index.html                        # GitHub Pages 入口（物理速算网页）
 ├── physics-mechanics-tool/           # 网页版源码与历史备份
-├── iqoo-watch-gt1-app/               # BlueOS 快应用调试原型
-└── docs/screenshots/                 # 作品预览截图
+├── iqoo-watch-gt1-app/               # BlueOS 手表应用源码（.ux + 公式数据）
+├── docs/screenshots/                 # 网页版预览截图
+└── docs/watch-screenshots/           # 手表版预览截图（390×450 方表）
 ```
 
-## 手表端原型说明
+## 手表端说明
 
-`iqoo-watch-gt1-app/` 为快应用（`.ux`）调试工程，需在 BlueOS Studio 中安装依赖并打包为 `.rpk`；当前在线预览为响应式网页版。
+`iqoo-watch-gt1-app/` 为 BlueOS 快应用工程，使用 BlueOS Toolkit 编译打包为 `.rpk`；手表版包含 17 模块、88 条公式、9 条常用常量，详情页内置数字键盘代入计算。
 
 ## 说明
 
